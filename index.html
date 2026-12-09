@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOOM — самая вкусная шаурма</title>
+<link rel="icon" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F7EDDF;
+    --cream2:#F1E2CE;
+    --ink:#33261B;
+    --muted:#8A7660;
+    --red:#CE2033;
+    --yellow:#F2A93B;
+    --vk:#0077FF;
+    --green:#2FB457;
+    --ya:#FC3F1D;
+    --card:#FFFDF8;
+    --line:#E7D8C2;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Manrope',system-ui,sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .bg-shawarma{
+    position:fixed; left:50%; top:55%;
+    transform:translate(-50%,-50%);
+    width:min(380px,64vw);
+    opacity:.5; z-index:0; pointer-events:none;
+  }
+  .bg-inner{animation:floaty 7s ease-in-out infinite}
+
+  .card{position:relative; z-index:1; max-width:480px; margin:0 auto; padding:0 18px 44px}
+
+  .cover{
+    height:210px; border-radius:0 0 30px 30px; position:relative; overflow:hidden;
+    background-image:
+      linear-gradient(180deg, rgba(50,20,15,.35), rgba(50,20,15,.15)),
+      url('images/cover.jpg');
+    background-size:cover; background-position:center;
+    box-shadow:0 14px 34px rgba(90,40,20,.25);
+    animation:kenburns 18s ease-in-out infinite alternate;
+  }
+  .cover::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);
+    transform:translateX(-120%); animation:shine 6s ease-in-out infinite;
+  }
+  .cover-chip{
+    position:absolute; top:14px; left:14px; z-index:2;
+    padding:7px 14px; border-radius:999px; font-weight:800; font-size:11px;
+    letter-spacing:2px; color:#fff; background:rgba(0,0,0,.35);
+    backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.35);
+  }
+
+  .avatar{
+    width:130px; height:130px; margin:-66px auto 0; position:relative; z-index:3;
+    border-radius:50%; background:#fff; padding:7px;
+    box-shadow:0 12px 32px rgba(0,0,0,.22);
+    animation:pop .9s cubic-bezier(.2,1.4,.4,1) both .2s;
+    overflow:hidden;
+  }
+  .avatar img{
+    width:100%; height:100%; display:block; border-radius:50%;
+    object-fit:cover;
+    transition:transform .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .avatar:hover img{transform:rotate(-7deg) scale(1.06)}
+
+  .title{
+    font-family:'Unbounded',sans-serif; text-align:center;
+    font-size:clamp(36px,10vw,54px); letter-spacing:3px; margin:16px 0 8px;
+  }
+  .title span{
+    display:inline-block;
+    background:linear-gradient(90deg,var(--red),var(--yellow),var(--red));
+    background-size:220% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  html.js .title span{opacity:0; transform:translateY(34px) rotate(-8deg); animation:letterIn .55s forwards, shimmer 5s linear infinite}
+  .slogan{text-align:center; color:var(--muted); font-weight:600; font-size:16px; padding:0 10px}
+  html.js .slogan{opacity:0; animation:fadeUp .8s .9s forwards}
+
+  .links{display:flex; flex-direction:column; gap:14px; margin-top:28px}
+  .link{
+    display:flex; align-items:center; gap:14px; position:relative; overflow:hidden;
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:13px 16px; text-decoration:none; color:var(--ink);
+    box-shadow:0 6px 18px rgba(90,60,20,.08);
+    transition:transform .35s, box-shadow .35s, border-color .35s;
+  }
+  html.js .reveal{opacity:0; transform:translateY(26px); transition:opacity .6s var(--d,0s), transform .6s var(--d,0s), box-shadow .35s, border-color .35s}
+  html.js .reveal.in{opacity:1; transform:none}
+  .link::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);
+    transform:translateX(-110%); transition:transform .6s;
+  }
+  .link:hover::before{transform:translateX(110%)}
+  .link:hover{transform:translateY(-4px); box-shadow:0 14px 28px rgba(90,60,20,.18); border-color:#D9B98A}
+  .link:active{transform:scale(.98)}
+
+  /* ===== Иконки ===== */
+  .ico{
+    width:46px; height:46px; border-radius:13px; display:grid; place-items:center;
+    flex:none; font-weight:800; font-size:15px; letter-spacing: 0.5px;
+    box-shadow:inset 0 -3px 6px rgba(0,0,0,.15);
+    font-family:'Unbounded',sans-serif;
+  }
+  .ico svg{width:24px; height:24px}
+
+  /* Синий фон, белая надпись VK — для BOOM */
+  .ico-vk{background:var(--vk); color:#fff}
+
+  /* Белый фон, цветная надпись VK — для заведений */
+  .ico-funny{background:#fff; color:#E85D2C; border:1.5px solid var(--line)}   /* ФАННИ — оранжевый */
+  .ico-coffee{background:#fff; color:#1a1a1a; border:1.5px solid var(--line)}  /* КОФЕ ШУ — чёрный */
+  .ico-volna{background:#fff; color:#0077FF; border:1.5px solid var(--line)}   /* ВОЛНА — синий */
+
+  /* Остальные иконки */
+  .ico-ya{background:var(--ya); color:#fff; font-size:18px}
+  .ico-call{background:var(--green); color:#fff}
+  .ico-clock{background:#B9A48A; color:#fff; animation:softPulse 3s ease-in-out infinite}
+
+  .txt{flex:1; font-weight:800; font-size:16px; line-height:1.25}
+  .txt small{display:block; font-weight:600; font-size:12px; color:var(--muted); margin-top:2px}
+  .arrow{color:var(--muted); transition:transform .3s, color .3s; flex:none}
+  .link:hover .arrow{transform:translateX(5px); color:var(--red)}
+  .link.info{cursor:default}
+  .link.info:hover{transform:none; box-shadow:0 6px 18px rgba(90,60,20,.08); border-color:var(--line)}
+  .link.call:hover .ico svg{animation:wiggle .4s}
+
+  .section-label{
+    display:flex; align-items:center; gap:12px; margin:8px 0 -2px;
+    color:var(--muted); font-weight:800; font-size:11px; letter-spacing:3px; text-transform:uppercase;
+  }
+  .section-label::before,.section-label::after{content:''; height:1px; flex:1; background:var(--line)}
+
+  .reviews{
+    margin-top:28px; padding:24px 20px; text-align:center; border-radius:22px;
+    background:linear-gradient(180deg,#FFF6E9,#FFEFD9); border:1px solid var(--line);
+    box-shadow:0 8px 22px rgba(90,60,20,.08);
+  }
+  .reviews h2{font-family:'Unbounded',sans-serif; font-size:19px; margin-bottom:8px}
+  .reviews p{color:var(--muted); font-size:14px; margin-bottom:18px}
+  .btn-dark{
+    display:inline-flex; align-items:center; gap:11px; position:relative; overflow:hidden;
+    background:#241B12; color:#fff; padding:15px 24px; border-radius:15px;
+    text-decoration:none; font-weight:800; font-size:15px;
+    box-shadow:0 12px 26px rgba(0,0,0,.28); transition:transform .3s, box-shadow .3s;
+  }
+  .btn-dark:hover{transform:translateY(-3px); box-shadow:0 16px 34px rgba(252,63,29,.4)}
+  .btn-dark .ico{width:30px; height:30px; border-radius:8px; font-size:15px}
+
+  footer{margin-top:30px; text-align:center; color:var(--muted); font-size:12px; letter-spacing:1px}
+
+  .ripple{position:absolute; border-radius:50%; background:rgba(206,32,51,.22); transform:scale(0); animation:ripple .6s ease-out; pointer-events:none}
+
+  @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08) translateY(-6px)}}
+  @keyframes shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  @keyframes pop{0%{opacity:0; transform:scale(.3) translateY(30px)}100%{opacity:1; transform:scale(1)}}
+  @keyframes letterIn{to{opacity:1; transform:none}}
+  @keyframes shimmer{to{background-position:220% 0}}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+  @keyframes softPulse{0%,100%{box-shadow:0 0 0 0 rgba(185,164,138,.5)}50%{box-shadow:0 0 0 7px rgba(185,164,138,0)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  @keyframes ripple{to{transform:scale(4); opacity:0}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important; transition:none!important}
+    html.js .reveal,html.js .title span,html.js .slogan{opacity:1; transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-shawarma"><div class="bg-inner">
+  <svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="42" y="28" width="14" height="14" rx="3" fill="#C98A6B" transform="rotate(15 49 35)"/>
+    <circle cx="178" cy="42" r="8" fill="#B96A5E"/>
+    <ellipse cx="34" cy="118" rx="12" ry="8" fill="#B5794F" transform="rotate(-20 34 118)"/>
+    <circle cx="198" cy="150" r="15" fill="none" stroke="#A88AA0" stroke-width="5"/>
+    <path d="M26,208 q-16,6 -18,20 q16,6 24,-6 q5,-9 -6,-14" fill="#B4574C"/>
+    <path d="M24,206 q4,-8 10,-8" stroke="#8FA96F" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="190" cy="232" r="17" fill="#B4574C"/>
+    <path d="M186,216 q6,-6 12,-2 q-4,6 -12,2" fill="#8FA96F"/>
+    <path d="M78,122 L104,272 Q110,282 116,272 L142,122 Z" fill="#E6D3B3"/>
+    <path d="M78,122 Q110,144 142,122 L142,129 Q110,150 78,129 Z" fill="#D8BF97"/>
+    <g stroke="#C7A87B" stroke-width="4" stroke-linecap="round" opacity=".7">
+      <path d="M92,152 l10,8"/><path d="M106,182 l10,8"/><path d="M98,212 l8,7"/><path d="M122,162 l-8,7"/><path d="M116,202 l-8,7"/>
+    </g>
+    <path d="M70,120 C58,98 74,78 92,84 C96,64 122,62 130,80 C148,70 162,92 148,112 C156,122 148,130 140,125 L80,125 C72,130 64,126 70,120 Z" fill="#8FA96F"/>
+    <path d="M84,96 q10,-8 20,0 M112,92 q10,-6 20,2" stroke="#7C9760" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g fill="#C06B5C"><circle cx="96" cy="94" r="8"/><circle cx="124" cy="98" r="7"/><circle cx="110" cy="86" r="6"/></g>
+    <g stroke="#D9B25C" stroke-width="5" stroke-linecap="round" fill="none"><path d="M88,106 q10,10 22,6"/><path d="M112,110 q8,8 18,2"/></g>
+    <g fill="#C08A57"><ellipse cx="100" cy="100" rx="9" ry="6" transform="rotate(-20 100 100)"/><ellipse cx="120" cy="106" rx="8" ry="5" transform="rotate(15 120 106)"/></g>
+    <g stroke="#B08FA6" stroke-width="4" fill="none"><path d="M92,114 a12,8 0 0 1 20,2"/><path d="M118,116 a10,7 0 0 0 16,0"/></g>
+  </svg>
+</div></div>
+
+<main class="card">
+  <div class="cover"><span class="cover-chip">КОФЕ • ШАУРМА</span></div>
+
+  <div class="avatar">
+    <img src="images/logo.png" alt="BOOM">
+  </div>
+
+  <h1 class="title">BOOM</h1>
+  <p class="slogan">Попробуй самую вкусную шаурму в городе.</p>
+
+  <section class="reviews reveal" style="--d:.05s">
+    <h2>Оцените нас на картах</h2>
+    <p>Будем благодарны за вашу оценку и честный отзыв.<br>Спасибо, что выбираете нас!</p>
+    <a class="btn-dark" href="https://yandex.ru/maps/org/bum/224374123570?si=tx8kaxtg9q4mhyqbqe5rb3zk8m" target="_blank" rel="noopener">
+      <span class="ico ico-ya">Я</span> Отзыв в Яндекс Картах
+    </a>
+  </section>
+
+  <nav class="links">
+    <a class="link reveal" style="--d:.1s" href="https://vk.ru/shaurmaboom59" target="_blank" rel="noopener">
+      <span class="ico ico-vk">VK</span>
+      <span class="txt">BOOM в ВК<small>Главное сообщество</small></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+
+    <div class="section-label reveal" style="--d:.15s">Наши заведения</div>
+
+    <a class="link reveal" style="--d:.2s" href="https://vk.ru/funny_cafe" target="_blank" rel="noopener">
+      <span class="ico ico-funny">VK</span>
+      <span class="txt">ФАННИ в ВК<small>Кафе и развлечения</small></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="link reveal" style="--d:.25s" href="https://vk.ru/coffeeshu" target="_blank" rel="noopener">
+      <span class="ico ico-coffee">VK</span>
+      <span class="txt">КОФЕ ШУ в ВК<small>Кофейня</small></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="link reveal" style="--d:.3s" href="https://vk.ru/volna_chaik_dining" target="_blank" rel="noopener">
+      <span class="ico ico-volna">VK</span>
+      <span class="txt">ВОЛНА в ВК<small>Столовая</small></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+
+    <div class="link info reveal" style="--d:.35s">
+      <span class="ico ico-clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+      <span class="txt">Режим работы<small>Круглосуточно</small></span>
+    </div>
+
+    <a class="link call reveal" style="--d:.4s" href="tel:+79223109408">
+      <span class="ico ico-call"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.7 21 3 13.3 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></span>
+      <span class="txt">Позвонить<small>+7 (922) 310-94-08</small></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+
+  <footer>© BOOM — Шаурма &amp; Кофе</footer>
+</main>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  const title = document.querySelector('.title');
+  const word = title.textContent.trim();
+  title.textContent = '';
+  [...word].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    s.style.animationDelay = (0.25 + i * 0.09) + 's, 0s';
+    title.appendChild(s);
+  });
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  document.querySelectorAll('.link, .btn-dark').forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      const r = el.getBoundingClientRect();
+      const s = document.createElement('span');
+      s.className = 'ripple';
+      const size = Math.max(r.width, r.height);
+      s.style.width = s.style.height = size + 'px';
+      s.style.left = (e.clientX - r.left - size / 2) + 'px';
+      s.style.top = (e.clientY - r.top - size / 2) + 'px';
+      el.appendChild(s);
+      setTimeout(() => s.remove(), 600);
+    });
+  });
+
+  const bg = document.querySelector('.bg-inner');
+  addEventListener('scroll', () => {
+    bg.style.transform = `translateY(${scrollY * 0.12}px)`;
+  }, { passive: true });
+</script>
+</body>
+</html>
