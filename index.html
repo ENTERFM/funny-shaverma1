@@ -18,6 +18,7 @@
     --vk:#0077FF;
     --green:#2FB457;
     --ya:#FC3F1D;
+    --gis:#00A959;          /* оригинальный зелёный 2ГИС */
     --card:#FFFDF8;
     --line:#E7D8C2;
   }
@@ -109,7 +110,6 @@
   .link:hover{transform:translateY(-4px); box-shadow:0 14px 28px rgba(90,60,20,.18); border-color:#D9B98A}
   .link:active{transform:scale(.98)}
 
-  /* ===== Иконки ===== */
   .ico{
     width:46px; height:46px; border-radius:13px; display:grid; place-items:center;
     flex:none; font-weight:800; font-size:15px; letter-spacing: 0.5px;
@@ -118,16 +118,12 @@
   }
   .ico svg{width:24px; height:24px}
 
-  /* Синий фон, белая надпись VK — для BOOM */
   .ico-vk{background:var(--vk); color:#fff}
-
-  /* Белый фон, цветная надпись VK — для заведений */
-  .ico-funny{background:#fff; color:#E85D2C; border:1.5px solid var(--line)}   /* ФАННИ — оранжевый */
-  .ico-coffee{background:#fff; color:#1a1a1a; border:1.5px solid var(--line)}  /* КОФЕ ШУ — чёрный */
-  .ico-volna{background:#fff; color:#0077FF; border:1.5px solid var(--line)}   /* ВОЛНА — синий */
-
-  /* Остальные иконки */
+  .ico-funny{background:#fff; color:#E85D2C; border:1.5px solid var(--line)}
+  .ico-coffee{background:#fff; color:#1a1a1a; border:1.5px solid var(--line)}
+  .ico-volna{background:#fff; color:#0077FF; border:1.5px solid var(--line)}
   .ico-ya{background:var(--ya); color:#fff; font-size:18px}
+  .ico-gis{background:var(--gis); color:#fff; font-size:18px}
   .ico-call{background:var(--green); color:#fff}
   .ico-clock{background:#B9A48A; color:#fff; animation:softPulse 3s ease-in-out infinite}
 
@@ -152,13 +148,17 @@
   }
   .reviews h2{font-family:'Unbounded',sans-serif; font-size:19px; margin-bottom:8px}
   .reviews p{color:var(--muted); font-size:14px; margin-bottom:18px}
+  .reviews-btns{display:flex; flex-direction:column; gap:12px}
   .btn-dark{
-    display:inline-flex; align-items:center; gap:11px; position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; justify-content:center; gap:11px; position:relative; overflow:hidden;
     background:#241B12; color:#fff; padding:15px 24px; border-radius:15px;
     text-decoration:none; font-weight:800; font-size:15px;
     box-shadow:0 12px 26px rgba(0,0,0,.28); transition:transform .3s, box-shadow .3s;
   }
-  .btn-dark:hover{transform:translateY(-3px); box-shadow:0 16px 34px rgba(252,63,29,.4)}
+  .btn-dark:hover{transform:translateY(-3px)}
+  .btn-dark:hover .ico-ya{box-shadow:0 0 0 0 rgba(252,63,29,0)}
+  .btn-dark:hover.gis-hover{box-shadow:0 16px 34px rgba(0,169,89,.4)}
+  .btn-dark:hover.ya-hover{box-shadow:0 16px 34px rgba(252,63,29,.4)}
   .btn-dark .ico{width:30px; height:30px; border-radius:8px; font-size:15px}
 
   footer{margin-top:30px; text-align:center; color:var(--muted); font-size:12px; letter-spacing:1px}
@@ -221,9 +221,14 @@
   <section class="reviews reveal" style="--d:.05s">
     <h2>Оцените нас на картах</h2>
     <p>Будем благодарны за вашу оценку и честный отзыв.<br>Спасибо, что выбираете нас!</p>
-    <a class="btn-dark" href="https://yandex.ru/maps/org/bum/224374123570?si=tx8kaxtg9q4mhyqbqe5rb3zk8m" target="_blank" rel="noopener">
-      <span class="ico ico-ya">Я</span> Отзыв в Яндекс Картах
-    </a>
+    <div class="reviews-btns">
+      <a class="btn-dark ya-hover" href="https://yandex.ru/maps/org/bum/241223550415?si=tx8kaxtg9q4mhyqbqe5rb3zk8m" target="_blank" rel="noopener">
+        <span class="ico ico-ya">Я</span> Отзыв в Яндекс Картах
+      </a>
+      <a class="btn-dark gis-hover" href="https://2gis.ru/chajkovskij/firm/70000001103565326/tab/reviews" target="_blank" rel="noopener">
+        <span class="ico ico-gis">2Г</span> Отзыв в 2ГИС
+      </a>
+    </div>
   </section>
 
   <nav class="links">
@@ -247,7 +252,7 @@
     </a>
     <a class="link reveal" style="--d:.3s" href="https://vk.ru/volna_chaik_dining" target="_blank" rel="noopener">
       <span class="ico ico-volna">VK</span>
-      <span class="txt">ВОЛНА в ВК<small>Столовая</small></span>
+      <span class="txt">ВОЛНА в ВК<small>Чай и обед</small></span>
       <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
